@@ -1,5 +1,9 @@
+import type { MaybeRefOrGetter } from 'vue'
+import { computed, toValue } from 'vue'
+import { resolveCategoryBadge, useArticleCollectionOptions } from '../internal/articleCollectionOptions'
+
 /**
- * Resolves a category badge reactively using the selected collection variant.
+ * Resolves a category badge reactively using the selected collection's options.
  *
  * @param category - The reactive category string to resolve.
  * @param collection - The collection to resolve categories for. Defaults to 'article'.
@@ -9,19 +13,6 @@ export function useCategoryBadge(
   category: MaybeRefOrGetter<string | undefined | null>,
   collection: MaybeRefOrGetter<string> = 'article',
 ) {
-  const { config } = useVariant(collection)
-
-  return computed(() => {
-    const categoryKey = toValue(category)
-    const categories = config.value.categories
-
-    if (categoryKey && categories && categoryKey in categories) {
-      return categories[categoryKey]
-    }
-
-    return {
-      label: categoryKey ?? '',
-      color: 'primary',
-    }
-  })
+  const { categories } = useArticleCollectionOptions(collection)
+  return computed(() => resolveCategoryBadge(categories.value, toValue(category) || ''))
 }

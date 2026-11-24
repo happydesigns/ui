@@ -148,11 +148,20 @@ export default defineContentConfig({
   },
 })
 `)
-  await write('app/app.config.ts', `import type { SearchConfig } from '@happydesigns/ui/types'
+  await write('app/app.config.ts', `import type { ArticleCollectionOptions, SearchConfig } from '@happydesigns/ui/types'
 
 export default defineAppConfig({
   app: {
     articleLayout: { showHeader: false, showToc: false, copyUrl: { label: 'Base copy label' } },
+    articleCollections: {
+      article: {
+        query: { order: { field: 'date', direction: 'DESC' } },
+        list: { labelAll: 'All packed articles' },
+        categories: {
+          Open: { label: 'Typed category', color: 'club' },
+        },
+      } satisfies ArticleCollectionOptions,
+    },
     toc: { title: 'Collection article contents' },
     search: {
       collections: [],
@@ -166,6 +175,7 @@ export default defineAppConfig({
     article: {
       config: {
         categories: {
+          Open: { label: 'Legacy open category' },
           Club: {
             label: 'Consumer category',
             color: 'club',
@@ -212,6 +222,7 @@ const fixtureLabel: FixtureConfig['label'] = 'Typed consumer config'
 type ContentVariantConfig = VariantConfigOf<'content'>
 const ownerSettingsLabel: NonNullable<ContentVariantConfig['ownerSettings']>['label'] = 'Typed app-config-only variant value'
 const consumerCategory = useCategoryBadge('Club', 'article')
+const typedCategory = useCategoryBadge('Open', 'article')
 void fixtureLabel
 void ownerSettingsLabel
 </script>
@@ -225,6 +236,7 @@ void ownerSettingsLabel
     </HSiteHeader>
     <h1>Packed consumer fixture</h1>
     <p data-test="consumer-badge">{{ consumerCategory?.label }}</p>
+    <p data-test="typed-badge">{{ typedCategory.label }}</p>
     <HSnippet :collection="fragmentCollection" path="/snippets/packed" />
     <HLinks :links="links" />
     <HFooterColumns :columns="[]" :lg-cols="2" />
@@ -259,16 +271,18 @@ const { data: page } = await usePageContent({
 </template>
 `)
   await write('app/pages/articles/index.vue', `<script setup lang="ts">
-const { data } = await useArticleList({ collection: 'article' })
+const { data: override } = await useArticleList({
+  collection: 'article',
+  sort: { field: 'date', direction: 'ASC' },
+  itemsPerPage: 1,
+})
 </script>
 
 <template>
-  <ul>
-    <li v-for="article in data.articles" :key="article.path">
-      {{ article.title }}
-      <UBadge v-bind="article.resolvedBadge" />
-    </li>
-  </ul>
+  <div>
+    <HArticleList collection="article" />
+    <p data-test="explicit-list-sort">{{ override.articles[0]?.title }}</p>
+  </div>
 </template>
 `)
   await write('app/pages/articles/[slug].vue', `<script setup lang="ts">
@@ -296,7 +310,7 @@ Body text for the table of contents.
 `)
   await write('content/articles/second.md', `---
 title: Second consumer article
-category: Club
+category: Open
 date: 2026-02-01
 toc: false
 ---
@@ -505,6 +519,8 @@ definePageMeta({ layout: false })
   const html = await readFile(join(publicDir, 'index.html'), 'utf8')
   if (!html.includes('data-test="consumer-badge">Consumer category</p>'))
     throw new Error('The Content consumer did not expose its configured category badge composable.')
+  if (!html.includes('data-test="typed-badge">Typed category</p>'))
+    throw new Error('The typed collection badge did not override its legacy setting.')
   const renderedPage = html.includes('Packed consumer fixture')
   const renderedSnippet = html.includes('Rendered through the installed package.')
   const contentHtml = await readFile(join(publicDir, 'packed.html'), 'utf8')
@@ -517,8 +533,14 @@ definePageMeta({ layout: false })
   const articlesHtml = await readFile(join(publicDir, 'articles.html'), 'utf8')
   const firstIndex = articlesHtml.indexOf('First consumer article')
   const secondIndex = articlesHtml.indexOf('Second consumer article')
-  if (firstIndex === -1 || secondIndex <= firstIndex || !articlesHtml.includes('Consumer category') || !articlesHtml.includes('tracking-wide'))
-    throw new Error('Article sorting or category badge overrides were not applied in the packed Content consumer.')
+  if (secondIndex === -1 || firstIndex <= secondIndex)
+    throw new Error('Typed collection sorting did not take precedence over the legacy collection sort.')
+  for (const value of ['All packed articles', 'Consumer category', 'tracking-wide', 'Typed category', 'data-test="explicit-list-sort">First consumer article</p>']) {
+    if (!articlesHtml.includes(value))
+      throw new Error(`The packed article list did not render: ${value}`)
+  }
+  if (articlesHtml.includes('Legacy open category'))
+    throw new Error('The packed article list rendered a badge that was replaced by a typed collection option.')
   const firstArticleHtml = await readFile(join(publicDir, 'articles/first.html'), 'utf8')
   for (const text of ['First consumer article', 'Rendered by the named article layout.', 'Copy collection article', 'Collection article contents', 'href="/articles/second"']) {
     if (!firstArticleHtml.includes(text))

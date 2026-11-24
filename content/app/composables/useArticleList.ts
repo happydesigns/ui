@@ -1,9 +1,8 @@
 import type { CollectionQueryBuilder, Collections, PageCollectionItemBase, PageCollections, SQLOperator } from '@nuxt/content'
-import type { BadgeProps } from '@nuxt/ui'
 import type { MaybeRefOrGetter } from 'vue'
 import type { PageCollectionName } from '../../../app/types/content'
 import { computed, toValue } from 'vue'
-import { resolveArticleQuery } from '../utils/resolveArticleQuery'
+import { resolveCategoryBadge, useArticleCollectionOptions } from '../internal/articleCollectionOptions'
 
 export interface ArticleFilter {
   field: string
@@ -35,31 +34,16 @@ export interface UseArticleListOptions<C extends PageCollectionName = 'article'>
 export function useArticleList<C extends PageCollectionName = 'article'>(options: UseArticleListOptions<C> = {}) {
   const collection = computed(() => (toValue(options.collection) || ('article' as C)) as C)
 
-  const { config } = useVariant(collection)
-  const queryConfig = computed(() => resolveArticleQuery(config.value.query))
+  const { list, categories, order, where: configuredWhere, user } = useArticleCollectionOptions(collection)
   const appConfig = useAppConfig()
 
   const page = computed(() => toValue(options.page) || 1)
-  const itemsPerPage = computed(() => toValue(options.itemsPerPage) || config.value.list?.itemsPerPage || 12)
+  const itemsPerPage = computed(() => toValue(options.itemsPerPage) || list.value.itemsPerPage || 12)
   const category = computed(() => toValue(options.category))
-  const labelAll = computed(() => toValue(options.labelAll) || config.value.list?.labelAll || 'All')
+  const labelAll = computed(() => toValue(options.labelAll) || list.value.labelAll || 'All')
 
-  const where = computed(() => {
-    const w = toValue(options.where)
-    if (w)
-      return w
-
-    // Fallback to config where but filter out publication if handled separately
-    return queryConfig.value?.where?.filter(f => f.field !== 'published') || []
-  })
-
-  const sort = computed(() => {
-    const s = toValue(options.sort)
-    if (s !== undefined)
-      return s
-
-    return queryConfig.value?.order
-  })
+  const where = computed(() => toValue(options.where) ?? configuredWhere.value)
+  const sort = computed(() => toValue(options.sort) ?? order.value)
 
   const publishedOnly = computed(() => toValue(options.publishedOnly) ?? true)
 
@@ -111,28 +95,15 @@ export function useArticleList<C extends PageCollectionName = 'article'>(options
       getDataQuery().count() as Promise<number>,
     ])
 
-    const userProps = config.value.user ?? {}
     const authorsByUsername = await resolveUserMap(
       articles.flatMap(article => article.authors ?? []),
-      userProps,
+      user.value ?? {},
       appConfig.app.content.userCollection,
     )
 
     // Resolve display details without issuing additional collection queries.
     const resolved = articles.map((article) => {
-      // Resolve Category Badge directly
-      const categoryKey = article.category
-      let resolvedBadge: BadgeProps | undefined
-
-      if (categoryKey) {
-        // The generated variant union widens nested UI slot classes to partial objects.
-        // The stored badge is passed through unchanged, including consumer theme overrides.
-        const configuredBadge = config.value.categories?.[categoryKey] as BadgeProps | undefined
-        resolvedBadge = configuredBadge ?? {
-          label: categoryKey,
-          color: 'primary',
-        }
-      }
+      const resolvedBadge = article.category ? resolveCategoryBadge(categories.value, article.category) : undefined
 
       // Preserve the author order declared in front matter.
       const resolvedAuthors = (article.authors ?? []).flatMap((username) => {
