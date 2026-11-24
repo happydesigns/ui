@@ -1,6 +1,6 @@
 import type { SQLOperator } from '@nuxt/content'
-import type { ButtonProps, CommandPaletteGroup, ContentSearchLink, FooterColumn, NavigationMenuItem } from '@nuxt/ui'
-import type { ArticleLayoutDefaults, BlogArticleCategoryDefaults, BlogArticleLayoutOptions } from './article'
+import type { BreadcrumbItem, ButtonProps, CommandPaletteGroup, ContentSearchLink, FooterColumn, NavigationMenuItem } from '@nuxt/ui'
+import type { ArticleCopyOptions, ArticleLayoutDefaults, BlogArticleCategoryDefaults, BlogArticleLayoutOptions } from './article'
 import type { CollectionName, PageCollectionName } from './content'
 
 export type * from './article'
@@ -27,7 +27,7 @@ export interface ArticleCategoryBadgeOptions {
 }
 
 export interface ArticleCollectionOptions {
-  query?: Pick<QueryConfig, 'order' | 'where'>
+  query?: QueryConfig
   list?: {
     itemsPerPage?: number
     labelAll?: string
@@ -35,6 +35,22 @@ export interface ArticleCollectionOptions {
     noResultsIcon?: string
   }
   categories?: Partial<Record<string, ArticleCategoryBadgeOptions>>
+  layout?: ArticleCollectionLayoutOptions
+}
+
+export interface ArticleCollectionLayoutOptions {
+  showHeader?: boolean
+  showToc?: boolean
+  showCategory?: boolean
+  showDates?: boolean
+  showLocation?: boolean
+  showAuthors?: boolean
+  showLinks?: boolean
+  breadcrumbs?: BreadcrumbItem[]
+  backButton?: false | Pick<ButtonProps, 'icon' | 'label' | 'to'>
+  copyButton?: false | ArticleCopyOptions
+  separator?: false | { buttons?: ActionButton[], separator?: string }
+  surround?: false | { show?: boolean, prevIcon?: string, nextIcon?: string }
 }
 export interface SearchCollectionConfig {
   /** Page collection included in both generated search indexes. */
@@ -98,7 +114,7 @@ export interface HAppConfigInput extends HAppConfigExtensions {
     footer?: FooterColumn[]
   }
   search?: SearchConfig
-  content?: { userCollection?: CollectionName }
+  content?: { userCollection?: CollectionName, layout?: Pick<ArticleLayoutDefaults, 'showHeader' | 'showToc'> }
   toc?: { title?: string }
   articleLayout?: ArticleLayoutDefaults
   blogArticleLayout?: BlogArticleLayoutOptions

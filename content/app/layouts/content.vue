@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="C extends PageCollectionName = 'page'">
 import type { PageCollectionItemBase } from '@nuxt/content'
+import type { HAppConfig } from '../../../app/types/config'
 import type { PageCollectionName } from '../../../app/types/content'
 
 const {
@@ -37,6 +38,8 @@ const variant = computed(() => {
 const { has } = useVariant(variant)
 const hasHeader = has('header')
 const hasToc = has('toc')
+const layout = computed(() => (appConfig.app.content as HAppConfig['content']).layout)
+const showHeader = computed(() => layout.value?.showHeader ?? hasHeader.value)
 
 if (!page.value) {
   throw createError({
@@ -49,7 +52,7 @@ if (!page.value) {
 usePageSeo(page)
 
 const tocEnabled = computed(() => !page.value || !('toc' in page.value) || page.value.toc !== false)
-const showTocSidebar = computed(() => hasToc.value && tocEnabled.value)
+const showTocSidebar = computed(() => (layout.value?.showToc ?? hasToc.value) && tocEnabled.value)
 const header = computed(() => resolvePageHeader(page.value))
 </script>
 
@@ -57,7 +60,7 @@ const header = computed(() => resolvePageHeader(page.value))
   <UContainer v-if="page">
     <UPage>
       <UPageHeader
-        v-if="hasHeader && header"
+        v-if="showHeader && header"
         v-bind="header"
       />
 

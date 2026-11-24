@@ -109,7 +109,7 @@ try {
   nitro: {
     prerender: {
       autoSubfolderIndex: false,
-      routes: ['/packed', '/supplied', '/articles', '/articles/first', '/api/navigation.json', '/api/search.json'],
+      routes: ['/packed', '/supplied', '/articles', '/articles/first', '/configured-articles/first', '/api/navigation.json', '/api/search.json'],
     },
   },
 })
@@ -126,6 +126,11 @@ export default defineContentConfig({
     article: defineCollection({
       type: 'page',
       source: 'articles/**/*.md',
+      schema: collectionSchemas.article,
+    }),
+    configuredArticle: defineCollection({
+      type: 'page',
+      source: 'configured-articles/**/*.md',
       schema: collectionSchemas.article,
     }),
     fragment: defineCollection({
@@ -159,6 +164,15 @@ export default defineAppConfig({
         list: { labelAll: 'All packed articles' },
         categories: {
           Open: { label: 'Typed category', color: 'club' },
+        },
+      } satisfies ArticleCollectionOptions,
+      configuredArticle: {
+        layout: {
+          showHeader: true,
+          showCategory: true,
+          breadcrumbs: [{ label: 'Configured articles', to: '/articles' }],
+          copyButton: { label: 'Typed copy action' },
+          separator: false,
         },
       } satisfies ArticleCollectionOptions,
     },
@@ -295,6 +309,23 @@ definePageMeta({
 <template>
   <HArticlePage collection="article" />
 </template>
+`)
+  await write('app/pages/configured-articles/[slug].vue', `<script setup lang="ts">
+definePageMeta({
+  layout: 'article',
+  layoutProps: { collection: 'configuredArticle' },
+})
+</script>
+
+<template>
+  <HArticlePage collection="configuredArticle" />
+</template>
+`)
+  await write('content/configured-articles/first.md', `---
+title: Typed layout article
+category: Sample category
+---
+Rendered without a collection entry in the variant registry.
 `)
   await write('content/articles/first.md', `---
 title: First consumer article
@@ -551,6 +582,14 @@ definePageMeta({ layout: false })
   const secondArticleHtml = await readFile(join(publicDir, 'articles/second.html'), 'utf8')
   if (!secondArticleHtml.includes('Second consumer details') || secondArticleHtml.includes('Collection article contents'))
     throw new Error('The named article layout did not honor the document TOC setting.')
+
+  const configuredArticleHtml = await readFile(join(publicDir, 'configured-articles/first.html'), 'utf8')
+  for (const text of ['Typed layout article', 'Sample category', 'Configured articles', 'Typed copy action', 'Rendered without a collection entry']) {
+    if (!configuredArticleHtml.includes(text))
+      throw new Error(`The typed article layout did not render: ${text}`)
+  }
+  if (configuredArticleHtml.includes('Copy collection article') || configuredArticleHtml.includes('Base copy label'))
+    throw new Error('The typed article layout used the wrong copy action.')
 
   for (const endpoint of ['navigation', 'search']) {
     const contents = await readFile(join(publicDir, `api/${endpoint}.json`), 'utf8')
