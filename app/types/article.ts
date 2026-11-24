@@ -1,4 +1,6 @@
 import type { BadgeProps, BreadcrumbItem, ButtonProps, ContentTocLink, PageHeaderProps, UserProps } from '@nuxt/ui'
+import type { output } from 'zod'
+import type { contentImageSchema } from '../../schemas/primitives'
 
 /** Already resolved adjacent article. */
 export interface ArticleLink {
@@ -13,7 +15,7 @@ export interface ArticleView {
   title: string
   description?: string
   header?: Partial<PageHeaderProps>
-  image?: { src: string, alt: string }
+  image?: output<typeof contentImageSchema>
   contents?: ContentTocLink[]
   toc?: boolean
 }

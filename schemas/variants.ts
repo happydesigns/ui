@@ -1,10 +1,7 @@
 import { defineVariantRegistry } from '@happydesigns/config-variants/schemas'
 
 /**
- * Public variant registry shared by the Nuxt module and schema composition.
- *
- * Keeping the registry in one place guarantees that runtime inheritance and
- * Nuxt Content schemas are derived from the same explicit variant graph.
+ * Legacy variant registry used by the Nuxt Content layer at runtime.
  */
 export const variantRegistry = defineVariantRegistry({
   // Data features — schema only, no config

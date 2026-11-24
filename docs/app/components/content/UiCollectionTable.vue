@@ -8,7 +8,7 @@ const profiles = computed(() => data.value?.collections ?? [])
     <thead>
       <tr>
         <th>Schema profile</th>
-        <th>Inherited variants</th>
+        <th>Matching legacy variants</th>
       </tr>
     </thead>
     <tbody>
