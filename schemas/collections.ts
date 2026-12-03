@@ -1,9 +1,8 @@
-import { createVariantSchemaResolver } from '@happydesigns/config-variants/schemas'
-import { collectionSchemaProfiles } from './collection-profiles'
-import { variantSchemas } from './traits'
-import { variantRegistry } from './variants'
+import { z } from 'zod'
+import { authorsTrait, categoryTrait, datesTrait, headerTrait, layoutTrait, linksTrait, locationTrait, publishedTrait, tocTrait, userTrait } from './traits'
 
-const resolveVariantSchema = createVariantSchemaResolver(variantRegistry, variantSchemas)
+const pageFields = { ...headerTrait.schema.shape, ...tocTrait.schema.shape }
+const editorialPageFields = { ...publishedTrait.schema.shape, ...pageFields }
 
 /**
  * Source-agnostic schemas for consumer-owned Nuxt Content collections.
@@ -12,8 +11,19 @@ const resolveVariantSchema = createVariantSchemaResolver(variantRegistry, varian
  * intentionally remain in the consuming application's `content.config.ts`.
  */
 export const collectionSchemas = {
-  content: resolveVariantSchema(collectionSchemaProfiles.content),
-  article: resolveVariantSchema(collectionSchemaProfiles.article),
-  event: resolveVariantSchema(collectionSchemaProfiles.event),
-  user: resolveVariantSchema(collectionSchemaProfiles.user),
+  content: z.object({ ...layoutTrait.schema.shape, ...pageFields }),
+  article: z.object({
+    ...datesTrait.schema.shape,
+    ...authorsTrait.schema.shape,
+    ...categoryTrait.schema.shape,
+    ...editorialPageFields,
+  }),
+  event: z.object({
+    ...datesTrait.schema.shape,
+    ...locationTrait.schema.shape,
+    ...categoryTrait.schema.shape,
+    ...linksTrait.schema.shape,
+    ...editorialPageFields,
+  }),
+  user: userTrait.schema,
 }

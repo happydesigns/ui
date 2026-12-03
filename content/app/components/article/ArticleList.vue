@@ -2,6 +2,7 @@
 import type { PageCollectionName } from '../../../../app/types/content'
 import type { ArticleFilter } from '../../composables/useArticleList'
 import { useArticleListQuery } from '../../composables/useArticleListQuery'
+import { useArticleCollectionOptions } from '../../internal/articleCollectionOptions'
 
 const props = withDefaults(defineProps<{
   /** Optional fixed category to filter by */
@@ -23,10 +24,9 @@ const props = withDefaults(defineProps<{
   publishedOnly: true,
 })
 
-/** Resolve the configuration for this collection using the smart merger */
-const { config: collectionConfig } = useVariant(() => props.collection || 'article')
+const { list, categories: categoryBadges } = useArticleCollectionOptions(() => props.collection || 'article')
 
-const labelAll = computed(() => collectionConfig.value.list?.labelAll || 'All')
+const labelAll = computed(() => list.value.labelAll || 'All')
 
 const { selectedCategory, updateQuery } = useArticleListQuery({
   labelAll,
@@ -34,7 +34,7 @@ const { selectedCategory, updateQuery } = useArticleListQuery({
 })
 
 const categories = computed(() => {
-  const cats = (collectionConfig.value.categories || {}) as Record<string, { label?: string }>
+  const cats = categoryBadges.value
   const items = [
     { label: String(labelAll.value), value: String(labelAll.value) },
     ...Object.keys(cats).map(key => ({

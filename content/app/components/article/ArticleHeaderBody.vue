@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ContentLink, PageCollectionName } from '../../../../app/types/content'
+import { useArticleCollectionOptions } from '../../internal/articleCollectionOptions'
 
 interface HeaderBodyPage {
   path?: string
@@ -12,15 +13,13 @@ const props = defineProps<{
   collection?: PageCollectionName
 }>()
 
-const { has } = useVariant(() => props.collection || 'article')
-const hasAuthors = has('authors')
-const hasLinks = has('links')
+const { layout } = useArticleCollectionOptions(() => props.collection || 'article')
 </script>
 
 <template>
   <div class="mt-4 all:flex flex-wrap items-center gap-3">
-    <HAuthors v-if="hasAuthors" :authors="page?.authors" />
-    <HLinks v-if="hasLinks && page?.links?.length" :links="page.links" />
+    <HAuthors v-if="layout.showAuthors" :authors="page?.authors" />
+    <HLinks v-if="layout.showLinks && page?.links?.length" :links="page.links" />
     <slot />
   </div>
 </template>

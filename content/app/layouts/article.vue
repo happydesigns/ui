@@ -2,7 +2,7 @@
 import type { BreadcrumbItem } from '@nuxt/ui'
 import type { ArticleLayoutOptions, ArticleView } from '../../../app/types/article'
 import type { PageCollectionName } from '../../../app/types/content'
-import { resolveArticleQuery } from '../utils/resolveArticleQuery'
+import { useArticleCollectionOptions } from '../internal/articleCollectionOptions'
 
 const props = defineProps<{
   path?: string
@@ -18,15 +18,7 @@ const { data: page } = await usePageContent({
   collection: () => collection.value,
 })
 
-const { config, has } = useVariant(collection)
-const surroundQuery = computed(() => resolveArticleQuery(config.value.query))
-
-const hasHeader = has('header')
-const hasBackButton = has('backButton')
-const hasCopyButton = has('copyButton')
-const hasSeparator = has('separator')
-const hasSurround = has('surround')
-const hasToc = has('toc')
+const { layout, surroundQuery } = useArticleCollectionOptions(collection)
 const tocEnabled = computed(() => !page.value || !('toc' in page.value) || page.value.toc !== false)
 
 if (!page.value) {
@@ -51,11 +43,11 @@ const article = computed<ArticleView | undefined>(() => {
   }
 })
 const options = computed<ArticleLayoutOptions>(() => ({
-  showHeader: hasHeader.value,
-  showToc: hasToc.value && tocEnabled.value,
+  showHeader: layout.value.showHeader,
+  showToc: layout.value.showToc && tocEnabled.value,
 }))
 
-const breadcrumbsBase = computed(() => (config.value.breadcrumbs ?? []) as BreadcrumbItem[])
+const breadcrumbsBase = computed(() => layout.value.breadcrumbs as BreadcrumbItem[])
 
 const currentBreadcrumb = computed<BreadcrumbItem>(() => ({
   label: page.value?.title,
@@ -63,12 +55,16 @@ const currentBreadcrumb = computed<BreadcrumbItem>(() => ({
 }))
 
 const backLink = computed(() => {
-  const lastBreadcrumb = breadcrumbsBase.value.at(-1)
-
-  if (!lastBreadcrumb && !config.value?.backButton)
+  const backButton = layout.value.backButton
+  if (backButton === false)
     return null
 
-  return { ...(lastBreadcrumb ?? {}), ...config.value?.backButton }
+  const lastBreadcrumb = breadcrumbsBase.value.at(-1)
+
+  if (!lastBreadcrumb && !backButton)
+    return null
+
+  return { ...lastBreadcrumb, ...backButton }
 })
 </script>
 
@@ -88,25 +84,25 @@ const backLink = computed(() => {
     <slot />
 
     <template #actions>
-      <div v-if="hasBackButton || hasCopyButton" class="all:flex items-center justify-between mt-12">
-        <HBackButton v-if="hasBackButton && backLink" v-bind="backLink" />
+      <div v-if="layout.backButton !== false || layout.copyButton !== false" class="all:flex items-center justify-between mt-12">
+        <HBackButton v-if="backLink" v-bind="backLink" />
         <div class="all:flex justify-end items-center gap-1.5 ml-auto">
-          <HCopyButton v-if="hasCopyButton" v-bind="config.copyButton" />
+          <HCopyButton v-if="layout.copyButton !== false" v-bind="layout.copyButton" />
         </div>
       </div>
     </template>
 
     <template #footer>
       <HSeparator
-        v-if="hasSeparator"
+        v-if="layout.separator !== false"
         :stem="page.stem"
         :extension="page.extension"
-        v-bind="config.separator"
+        v-bind="layout.separator"
       />
       <HSurround
-        v-if="hasSurround"
+        v-if="layout.surround !== false"
         :collection="surroundCollection"
-        v-bind="config.surround"
+        v-bind="layout.surround"
         :query="surroundQuery"
       />
     </template>

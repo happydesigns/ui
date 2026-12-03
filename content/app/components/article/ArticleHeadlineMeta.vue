@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { PageCollectionName } from '../../../../app/types/content'
+import { useArticleCollectionOptions } from '../../internal/articleCollectionOptions'
 
 interface HeadlineMetaPage {
   path?: string
@@ -17,11 +18,11 @@ const props = defineProps<{
   collection?: PageCollectionName
 }>()
 
-const { has } = useVariant(() => props.collection || 'article')
+const { layout } = useArticleCollectionOptions(() => props.collection || 'article')
 
-const showCategory = computed(() => has('category').value && Boolean(props.page?.category))
-const showDates = computed(() => has('dates').value && Boolean(props.page?.date))
-const showLocation = computed(() => has('location').value && Boolean(props.page?.location?.name))
+const showCategory = computed(() => layout.value.showCategory && Boolean(props.page?.category))
+const showDates = computed(() => layout.value.showDates && Boolean(props.page?.date))
+const showLocation = computed(() => layout.value.showLocation && Boolean(props.page?.location?.name))
 </script>
 
 <template>

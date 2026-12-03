@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="C extends PageCollectionName = 'article'">
 import type { PageCollectionName } from '../../../../app/types/content'
 import type { ArticleFilter } from '../../composables/useArticleList'
+import { useArticleCollectionOptions } from '../../internal/articleCollectionOptions'
 
 const props = withDefaults(defineProps<{
   /** Optional fixed category to filter by */
@@ -22,13 +23,12 @@ const props = withDefaults(defineProps<{
   publishedOnly: true,
 })
 
-/** Resolve the configuration for this collection using the smart merger */
-const { config } = useVariant(() => props.collection || 'article')
+const { list } = useArticleCollectionOptions(() => props.collection || 'article')
 
-const itemsPerPage = computed(() => props.itemsPerPage || config.value.list?.itemsPerPage || 12)
-const labelAll = computed(() => config.value.list?.labelAll || 'All')
-const noResultsMessage = computed(() => config.value.list?.noResultsMessage || 'No items found.')
-const noResultsIcon = computed(() => config.value.list?.noResultsIcon)
+const itemsPerPage = computed(() => props.itemsPerPage || list.value.itemsPerPage || 12)
+const labelAll = computed(() => list.value.labelAll || 'All')
+const noResultsMessage = computed(() => list.value.noResultsMessage || 'No items found.')
+const noResultsIcon = computed(() => list.value.noResultsIcon)
 
 const { page, selectedCategory, updateQuery } = useArticleListQuery({
   labelAll,
