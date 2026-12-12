@@ -15,6 +15,7 @@ const routes = [
   'configuration',
   'ai',
   'getting-started/installation',
+  'getting-started/compatibility',
   'getting-started/upgrade-notes',
   'configuration/app-config',
   'components/traits/copy-button',

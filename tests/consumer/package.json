@@ -1,0 +1,8 @@
+{
+  "name": "ui-consumer-tests",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

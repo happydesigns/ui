@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { ContentSurroundLink } from '@nuxt/ui'
 import type { ArticleCopyOptions, ArticleLayoutOptions, ArticleLayoutProps, ArticleLayoutSlots, ArticleLink } from '../../types/article'
 import { useLayoutOptions } from '../../composables/useLayoutOptions'
 
@@ -37,7 +36,7 @@ const settings = useLayoutOptions(articleDefaults, () => [
 const path = computed(() => props.path ?? route.path)
 const breadcrumbs = computed(() => props.breadcrumbs ?? (props.section ? [props.section] : []))
 
-function toSurroundLink(link: ArticleLink): ContentSurroundLink {
+function toSurroundLink(link: ArticleLink) {
   return { title: link.label, description: link.description, path: link.to, icon: link.icon }
 }
 
@@ -47,7 +46,7 @@ const surround = computed(() => {
     return undefined
 
   // Nuxt UI reads positions 0 and 1 separately, including when only next exists.
-  const links: ContentSurroundLink[] = []
+  const links: ReturnType<typeof toSurroundLink>[] = []
   if (previous)
     links[0] = toSurroundLink(previous)
   if (next)

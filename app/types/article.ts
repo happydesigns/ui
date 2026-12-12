@@ -1,6 +1,4 @@
 import type { BadgeProps, BreadcrumbItem, ButtonProps, ContentTocLink, PageHeaderProps, UserProps } from '@nuxt/ui'
-import type { output } from 'zod'
-import type { contentImageSchema } from '../../schemas/primitives'
 
 /** Already resolved adjacent article. */
 export interface ArticleLink {
@@ -10,13 +8,21 @@ export interface ArticleLink {
   description?: string
 }
 
+// Nuxt UI inherits the link fields from its optional Content peer.
+export interface ArticleTocLink extends Partial<Pick<ContentTocLink, 'class' | 'ui'>> {
+  id: string
+  text: string
+  depth: number
+  children?: ArticleTocLink[]
+}
+
 /** Presentation data independent of the article's renderer and data source. */
 export interface ArticleView {
   title: string
   description?: string
   header?: Partial<PageHeaderProps>
-  image?: output<typeof contentImageSchema>
-  contents?: ContentTocLink[]
+  image?: { src: string, alt: string }
+  contents?: ArticleTocLink[]
   toc?: boolean
 }
 

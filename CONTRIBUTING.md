@@ -12,10 +12,16 @@ Run `pnpm install` and use `pnpm dev` for the playground or `pnpm docs` for Docu
 
 - Run `pnpm lint`, `pnpm typecheck`, and `pnpm test` for source changes.
 - Run `pnpm build` to verify playground routes and the generated content.
-- Run `pnpm consumer:check` for package exports, layer registration, or generated types. It uses the packed package in isolated base and Content apps and requires registry access.
+- Run `pnpm consumer:check` for package exports, layer registration, or generated types. Follow the [packed examples](examples/README.md) for Chromium setup and lockfile maintenance.
 - Run `pnpm docs:typecheck:server` for docs server code and `pnpm docs:build` for pages and generated references. Use `pnpm docs:build:server` for deployments that serve live MCP.
 
 Use the [product docs](docs/content/) for usage guides. Keep version ranges in the relevant manifest and update the existing guide when behavior changes.
+
+## Public contract
+
+Every public feature, export or integration needs a matching test and an update to the [compatibility matrix](docs/content/1.getting-started/6.compatibility.md). Exercise the installed package in the relevant example. Cover the default and enabled states of opt-ins. Keep domain workflows, private inputs and host-specific overrides in their owning projects.
+
+Before a release, use the same archive in disposable copies of representative applications. Record the source revisions, archive checksum, host pins, any direct dependency additions and the results of frozen installs, type checks, builds and relevant local routes. Compare failures with the original host when possible. Record skipped or blocked checks separately. Keep host details and integration evidence out of public fixtures.
 
 ## Releases
 

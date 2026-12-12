@@ -1,4 +1,3 @@
-import type { SQLOperator } from '@nuxt/content'
 import type { BreadcrumbItem, ButtonProps, CommandPaletteGroup, ContentSearchLink, FooterColumn, NavigationMenuItem } from '@nuxt/ui'
 import type { ArticleCopyOptions, ArticleLayoutDefaults, BlogArticleCategoryDefaults, BlogArticleLayoutOptions } from './article'
 import type { CollectionName, PageCollectionName } from './content'
@@ -10,6 +9,9 @@ export type ActionButton = ButtonProps & {
   /** Built-in type for a dynamic GitHub link (URL resolved from app.meta.github) */
   action?: 'github-edit' | 'report-github-issue'
 }
+
+// Kept in sync with Nuxt Content by the packed consumer's type check.
+type SQLOperator = '=' | '>=' | '<=' | '>' | '<' | '<>' | 'IN' | 'NOT IN' | 'BETWEEN' | 'NOT BETWEEN' | 'IS NULL' | 'IS NOT NULL' | 'LIKE' | 'NOT LIKE'
 
 export interface QueryConfig {
   fields?: string[]
