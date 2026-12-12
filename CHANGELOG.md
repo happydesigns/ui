@@ -17,7 +17,7 @@
 - Keep optional article collection settings available to Nuxt's inferred types in packed Content apps.
 - Accept inherited variant sorting in article queries and `HSurround`. Only pass complete, valid orders to Nuxt Content.
 - Preserve `HCopyButton` feedback when an app provides a different `useClipboard` auto-import.
-- Keep separator links outside semantic separators, stack actions on narrow screens and preserve a plain separator when no action resolves.
+- Keep separator links outside semantic separators, wrap actions when space runs out and preserve a plain separator when no action resolves.
 
 ## v0.20.2
 
