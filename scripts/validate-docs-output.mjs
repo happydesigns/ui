@@ -15,6 +15,12 @@ const routes = [
   'configuration',
   'ai',
   'getting-started/installation',
+  'getting-started/upgrade-notes',
+  'configuration/app-config',
+  'components/traits/copy-button',
+  'components/traits/surround',
+  'components/traits/separator',
+  'components/traits/separator-buttons',
 ]
 
 async function readRoute(route) {

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useClipboard } from '../../composables/useClipboard'
+
 const props = defineProps<{
   path?: string
   icon?: string

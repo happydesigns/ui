@@ -1,6 +1,24 @@
 # Changelog
 
 
+## v0.21.0
+
+### Breaking changes
+
+- The base layer no longer initializes Config Variants or exposes shared Content variants and `useCategoryBadge`. Extend `@happydesigns/ui/content` for these features. Apps with independent registries can register their own module. The Content layer now uses `@happydesigns/config-variants`. See the [upgrade notes](docs/content/1.getting-started/5.upgrade-notes.md).
+
+### Enhancements
+
+- Use `HArticleLayout`, `HBlogArticleLayout` and `useLayoutOptions` with app-owned data in the base layer.
+- Configure article collections via `app.articleCollections` and the named Content layout via `app.content.layout`. Existing variant defaults still apply.
+
+### Fixes
+
+- Keep optional article collection settings available to Nuxt's inferred types in packed Content apps.
+- Accept inherited variant sorting in article queries and `HSurround`. Only pass complete, valid orders to Nuxt Content.
+- Preserve `HCopyButton` feedback when an app provides a different `useClipboard` auto-import.
+- Keep separator links outside semantic separators, stack actions on narrow screens and preserve a plain separator when no action resolves.
+
 ## v0.20.2
 
 [compare changes](https://github.com/happydesigns/ui/compare/v0.20.1...v0.20.2)

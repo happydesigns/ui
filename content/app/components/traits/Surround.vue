@@ -1,7 +1,8 @@
 <script setup lang="ts" generic="C extends PageCollectionName">
 import type { PageCollections } from '@nuxt/content'
-import type { QueryConfig } from '../../../../app/types/config'
 import type { PageCollectionName } from '../../../../app/types/content'
+import type { VariantArticleQuery } from '../../utils/resolveArticleQuery'
+import { resolveArticleQuery } from '../../utils/resolveArticleQuery'
 
 type PageField = Extract<keyof PageCollections[keyof PageCollections], string>
 
@@ -10,7 +11,7 @@ const props = defineProps<{
   show?: boolean
   prevIcon?: string
   nextIcon?: string
-  query?: QueryConfig
+  query?: VariantArticleQuery
 }>()
 
 const route = useRoute()
@@ -21,7 +22,7 @@ const key = computed(() => `surround-${collection.value}-${path.value}`)
 const { data: surround } = await useAsyncData(
   key,
   () => {
-    const qc = props.query || {}
+    const qc = resolveArticleQuery(props.query) ?? {}
     const fields = qc.fields || ['title', 'description', 'published']
     const order = qc.order
     const where = qc.where || [{ field: 'published', operator: '=', value: true }]
