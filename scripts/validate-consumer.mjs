@@ -96,8 +96,48 @@ try {
   await write('package.json', `${JSON.stringify(packageJson, null, 2)}\n`)
   // Preserve the reviewed install policy, but never join the source workspace.
   const installPolicy = await readFile(join(rootDir, 'pnpm-workspace.yaml'), 'utf8')
-  await write('pnpm-workspace.yaml', installPolicy.replace(/packages:\r?\n(?:[ \t][^\r\n]*\r?\n)+/, 'packages:\n  - .\n  - base\n'))
-  await write('tsconfig.json', JSON.stringify({ extends: './.nuxt/tsconfig.json', exclude: ['base'] }))
+  await write('pnpm-workspace.yaml', installPolicy.replace(/packages:\r?\n(?:[ \t][^\r\n]*\r?\n)+/, 'packages:\n  - .\n  - base\n  - minimal\n'))
+  await write('tsconfig.json', JSON.stringify({ extends: './.nuxt/tsconfig.json', exclude: ['base', 'minimal'] }))
+
+  // Match a standalone Nuxt app's node_modules exclusion, including pnpm's parent store.
+  // Otherwise the layer's shared declarations can mask missing keys in Nuxt's inferred config.
+  await write('minimal/package.json', `${JSON.stringify({ ...packageJson, name: 'happydesigns-ui-minimal-content-consumer' }, null, 2)}\n`)
+  await write('minimal/tsconfig.json', JSON.stringify({ extends: './.nuxt/tsconfig.json', exclude: ['node_modules', '../node_modules'] }))
+  await write('minimal/nuxt.config.ts', `export default defineNuxtConfig({
+  compatibilityDate: '2026-07-10',
+  workspaceDir: ${JSON.stringify(join(fixtureDir, 'minimal'))},
+  extends: ['@happydesigns/ui/content'],
+})
+`)
+  await write('minimal/content.config.ts', `import { defineCollection, defineContentConfig } from '@nuxt/content'
+
+export default defineContentConfig({
+  collections: {
+    page: defineCollection({ type: 'page', source: 'pages/**/*.md' }),
+  },
+})
+`)
+  await write('minimal/app/app.config.ts', `export default defineAppConfig({
+  app: { toc: { title: 'Topics' } },
+})
+`)
+
+  // A host can expose a one-argument clipboard helper under the same auto-import.
+  await write('minimal/app/composables/useClipboard.ts', `export function useClipboard() {
+  return { copy: async (value: string) => value }
+}
+`)
+  await write('minimal/app/app.vue', `<script setup lang="ts">
+const collection = useAppConfig().app.articleCollections?.page
+</script>
+
+<template>
+  <UApp>
+    {{ collection?.list?.labelAll }}
+    <HCopyButton label="Copy URL" />
+  </UApp>
+</template>
+`)
   await write('base/tsconfig.json', JSON.stringify({ extends: './.nuxt/tsconfig.json' }))
   await write('nuxt.config.ts', `export default defineNuxtConfig({
   compatibilityDate: '2026-07-10',
@@ -157,6 +197,10 @@ export default defineContentConfig({
 
 export default defineAppConfig({
   app: {
+    meta: { github: { repo: 'example/site', branch: 'docs', dir: 'pages' } },
+    links: {
+      footer: [{ label: 'Packed resources', children: [{ label: 'Visit packed page', to: '/packed' }] }],
+    },
     articleLayout: { showHeader: false, showToc: false, copyUrl: { label: 'Base copy label' } },
     articleCollections: {
       article: {
@@ -199,7 +243,12 @@ export default defineAppConfig({
         query: { order: { field: 'date', direction: 'ASC' as const } },
       },
     },
-    team: { config: { list: { labelAll: 'All teams' } } },
+    team: {
+      config: {
+        list: { labelAll: 'All teams' },
+        query: { order: { field: 'date', direction: 'ASC' } },
+      },
+    },
     content: {
       config: {
         ownerSettings: {
@@ -213,6 +262,7 @@ export default defineAppConfig({
       primary: 'green',
       club: 'blue',
     },
+    footerColumns: { slots: { root: 'xl:grid-cols-2' } },
     pageHero: {
       slots: {
         title: 'text-balance',
@@ -235,6 +285,8 @@ type FixtureConfig = ReturnType<typeof useAppConfig>['fixture']
 const fixtureLabel: FixtureConfig['label'] = 'Typed consumer config'
 type ContentVariantConfig = VariantConfigOf<'content'>
 const ownerSettingsLabel: NonNullable<ContentVariantConfig['ownerSettings']>['label'] = 'Typed app-config-only variant value'
+const { footerLinks } = useFooterLinks()
+const { config: inherited } = useVariant(ref<'article' | 'team'>('team'))
 const consumerCategory = useCategoryBadge('Club', 'article')
 const typedCategory = useCategoryBadge('Open', 'article')
 void fixtureLabel
@@ -251,9 +303,27 @@ void ownerSettingsLabel
     <h1>Packed consumer fixture</h1>
     <p data-test="consumer-badge">{{ consumerCategory?.label }}</p>
     <p data-test="typed-badge">{{ typedCategory.label }}</p>
-    <HSnippet :collection="fragmentCollection" path="/snippets/packed" />
     <HLinks :links="links" />
-    <HFooterColumns :columns="[]" :lg-cols="2" />
+    <HSurround collection="article" :query="inherited.query" />
+    <section data-test="actions">
+      <HSeparator :buttons="[{ label: 'Open', to: '/packed' }, { label: 'Read', to: '/supplied' }]" separator="or" />
+    </section>
+    <section data-test="github">
+      <HSeparator stem="guide" extension="yaml" :buttons="[
+        { action: 'github-edit', label: 'Edit' },
+        { action: 'report-github-issue', label: 'Report' },
+      ]" />
+    </section>
+    <section data-test="unavailable">
+      <HSeparator :buttons="[{ action: 'github-edit', label: 'Edit' }]" />
+    </section>
+    <footer data-test="footer">
+      <HFooterColumns :columns="footerLinks" :lg-cols="2">
+        <template #right>
+          <HSnippet :collection="fragmentCollection" path="/snippets/packed" />
+        </template>
+      </HFooterColumns>
+    </footer>
     <UContentSearchButton />
     <HContentSearch />
   </div>
@@ -502,6 +572,9 @@ definePageMeta({ layout: false })
   const baseDir = join(fixtureDir, 'base')
   console.log('Installing the packed layer in an isolated temporary workspace…')
   runPnpm(['install', '--no-frozen-lockfile'], fixtureDir)
+  console.log('Checking the Content layer without app.articleCollections…')
+  runPnpm(['exec', 'nuxt', 'typecheck'], join(fixtureDir, 'minimal'))
+  console.log('Checking the Content layer with typed app.articleCollections…')
   const prepareOutput = runPnpm(['exec', 'nuxt', 'prepare'], fixtureDir)
   runPnpm(['exec', 'nuxt', 'prepare'], baseDir)
   const typecheckOutput = runPnpm(['exec', 'nuxt', 'typecheck'], fixtureDir)
@@ -552,8 +625,20 @@ definePageMeta({ layout: false })
     throw new Error('The Content consumer did not expose its configured category badge composable.')
   if (!html.includes('data-test="typed-badge">Typed category</p>'))
     throw new Error('The typed collection badge did not override its legacy setting.')
+  const actions = html.split('<section data-test="actions">')[1]?.split('</section>')[0]
+  if (!actions?.includes('href="/packed"') || !actions.includes('href="/supplied"') || actions.includes('role="separator"'))
+    throw new Error('Packed separator actions must render as links outside semantic separators.')
+  const github = html.split('<section data-test="github">')[1]?.split('</section>')[0]
+  if (!github?.includes('https://github.com/example/site/edit/docs/pages/guide.yaml') || !github.includes('https://github.com/example/site/issues/new'))
+    throw new Error('The packed separator must resolve the configured GitHub actions.')
+  const unavailable = html.split('<section data-test="unavailable">')[1]?.split('</section>')[0]
+  if (!unavailable?.includes('role="separator"') || unavailable.includes('<a '))
+    throw new Error('Without a resolved action the packed separator must remain a plain separator.')
+  const footer = html.split('<footer data-test="footer">')[1]?.split('</footer>')[0]
+  if (!footer?.includes('xl:grid-cols-2') || !footer.includes('Visit packed page') || !footer.includes('href="/packed"'))
+    throw new Error('The packed footer did not render the consumer navigation and theme override.')
   const renderedPage = html.includes('Packed consumer fixture')
-  const renderedSnippet = html.includes('Rendered through the installed package.')
+  const renderedSnippet = footer.includes('Rendered through the installed package.')
   const contentHtml = await readFile(join(publicDir, 'packed.html'), 'utf8')
   const renderedContentPage = contentHtml.includes('Rendered through the shared content page.')
   const suppliedHtml = await readFile(join(publicDir, 'supplied.html'), 'utf8')

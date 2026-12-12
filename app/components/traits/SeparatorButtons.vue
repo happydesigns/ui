@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ActionButton } from '../../types/config'
+import { useSeparatorButtonTarget } from '../../internal/useSeparatorButtonTarget'
 
 const props = withDefaults(defineProps<{
   stem?: string
@@ -10,30 +11,11 @@ const props = withDefaults(defineProps<{
   buttons: () => [],
 })
 
-const appConfig = useAppConfig()
-
-const editLink = computed(() => {
-  const { repo, branch, dir } = appConfig.app.meta.github || {}
-  if (!repo || !props.stem)
-    return null
-
-  const extension = props.extension || 'md'
-  return `https://github.com/${repo}/edit/${branch}/${dir}/${props.stem}.${extension}`
-})
-
-const reportLink = computed(() => {
-  const repo = appConfig.app.meta.github?.repo
-  return repo ? `https://github.com/${repo}/issues/new` : null
-})
-
+const target = useSeparatorButtonTarget(props)
 const buttons = computed(() =>
   props.buttons.flatMap((btn) => {
-    const { action, ...buttonProps } = btn
-    let to = buttonProps.to
-    if (action === 'github-edit')
-      to = editLink.value ?? undefined
-    else if (action === 'report-github-issue')
-      to = reportLink.value ?? undefined
+    const { action: _action, ...buttonProps } = btn
+    const to = target(btn)
     return to ? [{ ...buttonProps, to }] : []
   }),
 )
@@ -41,13 +23,11 @@ const buttons = computed(() =>
 
 <template>
   <template v-for="(btn, index) in buttons" :key="index">
-    <template v-if="index > 0">
-      {{ separator }}
-    </template>
+    <span v-if="index > 0 && separator">{{ separator }}</span>
     <UButton
       variant="link"
       color="neutral"
-      :ui="{ leadingIcon: 'size-4' }"
+      :ui="{ leadingIcon: 'size-4', base: 'max-w-full', label: 'text-center whitespace-normal wrap-anywhere' }"
       v-bind="btn"
     />
   </template>

@@ -1,12 +1,11 @@
 import type { QueryConfig } from '../../../app/types/config'
 
-type Order = Exclude<QueryConfig['order'], false | undefined>
-
-interface VariantArticleQuery extends Omit<QueryConfig, 'order'> {
-  order?: Partial<Order> | false
+// Inherited app config can widen the direction to a string and make fields optional.
+export interface VariantArticleQuery extends Omit<QueryConfig, 'order'> {
+  order?: { field?: string, direction?: string } | false
 }
 
-/** An inherited config can contain a partial sort; only send complete orders to Nuxt Content. */
+/** An inherited config can contain a partial sort. Only send complete orders to Nuxt Content. */
 export function resolveArticleQuery(query?: VariantArticleQuery): QueryConfig | undefined {
   if (!query)
     return undefined
@@ -18,7 +17,7 @@ export function resolveArticleQuery(query?: VariantArticleQuery): QueryConfig | 
   const { field, direction } = order
   return {
     ...query,
-    order: typeof field === 'string' && (direction === 'ASC' || direction === 'DESC')
+    order: typeof field === 'string' && field.trim() && (direction === 'ASC' || direction === 'DESC')
       ? { field, direction }
       : undefined,
   }
