@@ -41,6 +41,7 @@ shellEmulator: true
 packages:
   - ./
   - playground
+  - tests/consumer
 
 overrides:
   semver@6: 6.3.2

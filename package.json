@@ -69,32 +69,50 @@
     "release:beta": "changelogen --release --versionSuffix beta.0 --no-github --clean"
   },
   "peerDependencies": {
+    "@happydesigns/config-variants": "^0.3.0",
+    "@nuxt/content": "^3.17.0",
+    "better-sqlite3": "^12.11.1",
+    "nuxt-studio": "^1.8.2",
     "tailwindcss": "^4.3.2",
     "vue": "^3.5.41",
     "vue-router": "^4.6.0 || ^5.0.0"
   },
+  "peerDependenciesMeta": {
+    "@happydesigns/config-variants": {
+      "optional": true
+    },
+    "@nuxt/content": {
+      "optional": true
+    },
+    "better-sqlite3": {
+      "optional": true
+    },
+    "nuxt-studio": {
+      "optional": true
+    }
+  },
   "dependencies": {
-    "@happydesigns/config-variants": "^0.3.0",
     "@iconify-json/heroicons": "^1.2.3",
     "@iconify-json/lucide": "^1.2.158",
     "@iconify-json/simple-icons": "^1.2.103",
-    "@nuxt/content": "^3.17.0",
     "@nuxt/ui": "^4.13.0",
     "@vueuse/core": "^14.4.0",
-    "better-sqlite3": "^12.11.1",
     "h3": "^1.15.11",
-    "nuxt-studio": "^1.8.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^9.5.1",
     "@antfu/ni": "^30.6.0",
+    "@happydesigns/config-variants": "^0.3.0",
+    "@nuxt/content": "^3.17.0",
     "@nuxt/eslint-config": "^1.17.0",
     "@takumi-rs/core": "2.22.1",
+    "better-sqlite3": "^12.11.1",
     "changelogen": "^0.6.2",
     "docus": "5.15.0",
     "eslint": "^10.15.0",
     "nuxt": "4.6.4",
+    "nuxt-studio": "^1.8.2",
     "typescript": "^6.0.3",
     "vitest": "^4.1.12",
     "vue-router": "5.5.1",

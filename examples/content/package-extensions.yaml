@@ -1,0 +1,10 @@
+# Studio imports these helpers even when disabled. Content loads remark-emoji by name.
+packageExtensions:
+  'nuxt-studio@1.8.2':
+    dependencies:
+      '@nuxt/kit': 4.6.4
+      pathe: 2.0.3
+      ufo: 1.6.4
+  '@nuxt/content@3.17.0':
+    dependencies:
+      remark-emoji: 5.0.2

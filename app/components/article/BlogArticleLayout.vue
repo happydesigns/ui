@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ArticleLayoutSlots, BlogArticleLayoutProps } from '../../types/article'
+import type { ArticleLayoutSlots, BlogArticleLayoutOptions, BlogArticleLayoutProps } from '../../types/article'
 
 const props = defineProps<BlogArticleLayoutProps>()
 defineSlots<ArticleLayoutSlots>()
@@ -11,8 +11,9 @@ const layoutDefaults = computed(() => [
 ])
 const category = computed(() => {
   const label = props.details?.category
+  const categories = appConfig.app.blogArticleLayout?.categories as BlogArticleLayoutOptions['categories']
   return props.category ?? (label
-    ? appConfig.app.blogArticleLayout?.categories?.[label] ?? { label }
+    ? categories?.[label] ?? { label }
     : undefined)
 })
 </script>

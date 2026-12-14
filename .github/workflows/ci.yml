@@ -28,6 +28,9 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            examples/*/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - name: Check release source
         if: github.ref_type == 'tag'
@@ -37,7 +40,8 @@ jobs:
       - run: pnpm docs:typecheck:server
       - run: pnpm test
       - run: pnpm build
-      - run: pnpm consumer:check
+      - name: Check packed examples in the runner's Chrome
+        run: CHROMIUM_PATH="$(command -v google-chrome)" pnpm consumer:check
       - run: pnpm docs:build
 
   release:

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { ContentTocLink } from '@nuxt/ui'
+import type { ArticleTocLink } from '../../types/article'
 
 defineProps<{
-  links?: ContentTocLink[]
+  links?: ArticleTocLink[]
   title?: string
 }>()
 
