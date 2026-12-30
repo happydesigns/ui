@@ -17,6 +17,7 @@ const routes = [
   'getting-started/installation',
   'getting-started/upgrade-notes',
   'configuration/app-config',
+  'components/footer/footer-columns',
   'components/traits/copy-button',
   'components/traits/surround',
   'components/traits/separator',
@@ -86,6 +87,17 @@ const component = await readReference('components/HFooterColumns')
 if (component.name !== 'HFooterColumns' || !component.meta?.props.some(prop => prop.name === 'lgCols')
   || component.source?.path !== 'app/components/footer/FooterColumns.vue') {
   throw new Error('The component reference endpoint did not resolve its dynamic route parameter.')
+}
+
+const footerRoute = 'components/footer/footer-columns'
+const footerText = visibleMainText(await readRoute(footerRoute), footerRoute)
+const markdown = await readFile(resolve(publicDir, `raw/${footerRoute}.md`), 'utf8')
+const full = await readFile(resolve(publicDir, 'llms-full.txt'), 'utf8')
+
+for (const { name, type, required } of component.meta.props) {
+  const signature = `${name}${required ? '' : '?'}: ${type}`
+  if (!footerText.includes(name) || !markdown.includes(signature) || !full.includes(signature))
+    throw new Error(`Missing HFooterColumns prop in HTML, raw Markdown or llms-full.txt: ${signature}`)
 }
 
 const contentComponent = await readReference('components/HArticlePage')
