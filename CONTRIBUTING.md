@@ -17,6 +17,12 @@ Run `pnpm install` and use `pnpm dev` for the playground or `pnpm docs` for Docu
 
 Use the [product docs](docs/content/) for usage guides. Keep version ranges in the relevant manifest and update the existing guide when behavior changes.
 
+### Component references
+
+Place a standalone `:ui-component-props{name="HFooterColumns"}` block on the component page, using the registered public name. The browser table and Markdown share the component reference endpoint. Keep usage and examples in the guide.
+
+After a prop change, run `pnpm docs:build`. Check the rendered table, `/raw/components/footer/footer-columns.md` and `/llms-full.txt` against the fresh JSON for that component. A changed signature should appear in both text outputs. Renaming an internal variable should leave them unchanged.
+
 ## Releases
 
 Use Conventional Commits. During v0, compatible changes increment patch and breaking changes increment minor. Use `pnpm release:preview` to review the proposed version and changelog.

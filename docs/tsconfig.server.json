@@ -1,4 +1,4 @@
 {
   "extends": "./.nuxt/tsconfig.server.json",
-  "include": ["server/**/*.ts"]
+  "include": ["server/**/*.ts", ".nuxt/agent-discovery/hooks.d.ts", ".nuxt/types/nitro.d.ts"]
 }
